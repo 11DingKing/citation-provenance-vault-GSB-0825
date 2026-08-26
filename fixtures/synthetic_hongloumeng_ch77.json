@@ -1,0 +1,58 @@
+{
+  "synthetic": true,
+  "notice": "本文件全部为合成夹具：作品名借用公共领域书名《红楼梦》以演示核验流程，但回目、正文、版本标签、页码均为人为编造，不对应任何真实版本、真实页码或真实原文，禁止作为引用依据。",
+  "work": {
+    "title": "红楼梦（合成夹具·第七十七回拟作）"
+  },
+  "edition": {
+    "edition_label": "SYNTHETIC-EDITION 校本（合成夹具；非真实版本；页码均为虚构）",
+    "edition_year": null
+  },
+  "blocks": [
+    {
+      "page_label": "SYN-P77-001",
+      "block_seq": 1,
+      "text": "第七十七回 贤侍女衔悲辞旧苑 冷宵长抱恨赴黄泉（此回目系合成夹具拟作，不对应任何真实版本）\n话说园中侍女素日行事谨慎，忽因小过被逐。临行之际，但向众人道：「我并未做过有碍旁人的事，今日去了，只求彼此心照。」言讫泣下，闻者莫不嗟叹。"
+    },
+    {
+      "page_label": "SYN-P77-001",
+      "block_seq": 2,
+      "text": "那侍女出得园来，身形日衰。邻妪前往探视，但见她卧榻之上，唇色全无，犹强笑道：「我这病自己知道，不必为我声张，也不必记挂。」"
+    },
+    {
+      "page_label": "SYN-P77-002",
+      "block_seq": 1,
+      "text": "是夜秋风骤起，灯花爆落。至四更时分，侍女忽唤了一声「我这一生清白，莫叫虚名误了后来人」，语未竟而气绝。守夜者但闻檐外铁马叮咚，竟无人应答。"
+    }
+  ],
+  "claims": [
+    {
+      "submitter": "seed-checker-a",
+      "quote_text": "被逐出园的侍女自称并未做过有碍旁人的事。",
+      "evidence": [
+        {
+          "page_label": "SYN-P77-001",
+          "block_seq": 1,
+          "snippet": "我并未做过有碍旁人的事"
+        }
+      ],
+      "review": {
+        "reviewer": "seed-reviewer-a",
+        "verdict": "SUPPORTED",
+        "rationale": "合成夹具演示：块文本包含与主张对应的片段，字符区间由加载器按片段定位。",
+        "idempotency_key": "seed-hlm-ch77-claim-1"
+      }
+    },
+    {
+      "submitter": "seed-checker-b",
+      "quote_text": "侍女于秋夜四更时分语未竟而气绝。",
+      "evidence": [
+        {
+          "page_label": "SYN-P77-002",
+          "block_seq": 1,
+          "snippet": "至四更时分"
+        }
+      ]
+    }
+  ]
+}
