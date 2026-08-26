@@ -229,6 +229,26 @@ def add_evidence(claim_id: int, payload: EvidenceCreate, db: Session = Depends(g
     return link
 
 
+def _is_exact_replay(decision: ReviewDecision, payload: ReviewCreate) -> bool:
+    """同一 Idempotency-Key 只有在四个字段完全一致时才允许重放。"""
+    return (
+        decision.verdict == ReviewVerdict(payload.verdict)
+        and decision.reviewer == payload.reviewer
+        and decision.rationale == payload.rationale
+        # 首次请求落库后 seq = expectedReviewSeq + 1，据此校验 expectedReviewSeq
+        and decision.seq == payload.expectedReviewSeq + 1
+    )
+
+
+def _idempotency_reuse_error(key: str) -> ApiError:
+    return ApiError(
+        409,
+        "IDEMPOTENCY_KEY_REUSED",
+        "Idempotency-Key was already used with a different review payload",
+        {"idempotencyKey": key},
+    )
+
+
 @router.post("/claims/{claim_id}/reviews", response_model=ReviewOut, status_code=201)
 def add_review(
     claim_id: int,
@@ -244,9 +264,8 @@ def add_review(
         select(ReviewDecision).where(ReviewDecision.idempotency_key == idempotency_key)
     )
     if existing is not None:
-        if existing.claim_id != claim_id:
-            raise ApiError(409, "CONFLICT", "Idempotency-Key was used for a different claim",
-                           {"idempotencyKey": idempotency_key})
+        if existing.claim_id != claim_id or not _is_exact_replay(existing, payload):
+            raise _idempotency_reuse_error(idempotency_key)
         response.status_code = 200
         return existing
 
@@ -279,6 +298,8 @@ def add_review(
             select(ReviewDecision).where(ReviewDecision.idempotency_key == idempotency_key)
         )
         if winner is not None:
+            if winner.claim_id != claim_id or not _is_exact_replay(winner, payload):
+                raise _idempotency_reuse_error(idempotency_key)
             response.status_code = 200
             return winner
         raise ApiError(409, "CONFLICT", "concurrent review detected; refetch and retry",

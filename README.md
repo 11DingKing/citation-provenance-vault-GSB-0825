@@ -29,6 +29,8 @@ uvicorn app.main:app
 
 启动后可访问 OpenAPI 文档：`http://localhost:8000/docs`（`/openapi.json`）。
 
+数据库默认连接串为 `postgresql+psycopg://cpv:cpv@localhost:5441/cpv`（compose 将容器 5432 映射到宿主机 5441，避免与本机其他 PostgreSQL 冲突）；可用环境变量 `DATABASE_URL` 覆盖。
+
 可选：播种演示用合成夹具：
 
 ```bash

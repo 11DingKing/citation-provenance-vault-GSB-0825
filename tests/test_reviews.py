@@ -55,7 +55,8 @@ def test_review_with_stale_expected_seq_returns_409(client, basic):
 def test_review_idempotency_key_replay(client, basic):
     work_id, _, _ = basic
     claim_id = _make_claim(client, work_id)
-    payload = {"verdict": "SUPPORTED", "reviewer": "rev1", "expectedReviewSeq": 0}
+    payload = {"verdict": "SUPPORTED", "reviewer": "rev1", "rationale": "证据充分",
+               "expectedReviewSeq": 0}
 
     first = client.post(f"/claims/{claim_id}/reviews", json=payload,
                         headers={"Idempotency-Key": "dup-key"})
@@ -65,6 +66,106 @@ def test_review_idempotency_key_replay(client, basic):
     assert second.status_code == 200
     assert second.json()["id"] == first.json()["id"]
 
+    detail = client.get(f"/claims/{claim_id}").json()
+    assert len(detail["reviews"]) == 1
+
+
+@pytest.mark.parametrize("field,value", [
+    ("verdict", "CONTRADICTED"),
+    ("reviewer", "rev2"),
+    ("rationale", "改动了理由"),
+    ("expectedReviewSeq", 1),
+])
+def test_same_key_different_body_returns_409(client, basic, field, value):
+    work_id, _, _ = basic
+    claim_id = _make_claim(client, work_id)
+    base = {"verdict": "SUPPORTED", "reviewer": "rev1", "rationale": "证据充分",
+            "expectedReviewSeq": 0}
+    first = client.post(f"/claims/{claim_id}/reviews", json=base,
+                        headers={"Idempotency-Key": "reuse-key"})
+    assert first.status_code == 201
+
+    mutated = {**base, field: value}
+    r = client.post(f"/claims/{claim_id}/reviews", json=mutated,
+                    headers={"Idempotency-Key": "reuse-key"})
+    assert r.status_code == 409
+    assert r.json()["error"]["code"] == "IDEMPOTENCY_KEY_REUSED"
+
+    detail = client.get(f"/claims/{claim_id}").json()
+    assert len(detail["reviews"]) == 1
+    assert detail["currentVerdict"] == "SUPPORTED"
+
+
+def test_same_key_null_vs_text_rationale_returns_409(client, basic):
+    work_id, _, _ = basic
+    claim_id = _make_claim(client, work_id)
+    first = client.post(f"/claims/{claim_id}/reviews", json={
+        "verdict": "SUPPORTED", "reviewer": "rev1", "expectedReviewSeq": 0,
+    }, headers={"Idempotency-Key": "null-rationale"})
+    assert first.status_code == 201
+
+    r = client.post(f"/claims/{claim_id}/reviews", json={
+        "verdict": "SUPPORTED", "reviewer": "rev1", "rationale": "后补的理由",
+        "expectedReviewSeq": 0,
+    }, headers={"Idempotency-Key": "null-rationale"})
+    assert r.status_code == 409
+    assert r.json()["error"]["code"] == "IDEMPOTENCY_KEY_REUSED"
+
+
+def test_same_key_different_claim_returns_409(client, basic):
+    work_id, _, _ = basic
+    claim_a = _make_claim(client, work_id)
+    claim_b = _make_claim(client, work_id)
+    payload = {"verdict": "SUPPORTED", "reviewer": "rev1", "expectedReviewSeq": 0}
+    first = client.post(f"/claims/{claim_a}/reviews", json=payload,
+                        headers={"Idempotency-Key": "cross-claim"})
+    assert first.status_code == 201
+
+    r = client.post(f"/claims/{claim_b}/reviews", json=payload,
+                    headers={"Idempotency-Key": "cross-claim"})
+    assert r.status_code == 409
+    assert r.json()["error"]["code"] == "IDEMPOTENCY_KEY_REUSED"
+
+
+def test_concurrent_same_key_same_body_replays(client, basic):
+    work_id, _, _ = basic
+    claim_id = _make_claim(client, work_id)
+
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    def review():
+        c = TestClient(app)
+        return c.post(f"/claims/{claim_id}/reviews", json={
+            "verdict": "SUPPORTED", "reviewer": "rev1", "expectedReviewSeq": 0,
+        }, headers={"Idempotency-Key": "same-key"})
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(pool.map(lambda _: review(), range(2)))
+
+    assert sorted(r.status_code for r in responses) == [200, 201]
+    assert len({r.json()["id"] for r in responses}) == 1
+    detail = client.get(f"/claims/{claim_id}").json()
+    assert len(detail["reviews"]) == 1
+
+
+def test_concurrent_same_key_different_body_one_201_one_409(client, basic):
+    work_id, _, _ = basic
+    claim_id = _make_claim(client, work_id)
+
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    def review(verdict):
+        c = TestClient(app)
+        return c.post(f"/claims/{claim_id}/reviews", json={
+            "verdict": verdict, "reviewer": "rev1", "expectedReviewSeq": 0,
+        }, headers={"Idempotency-Key": "conflict-key"}).status_code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(review, ["SUPPORTED", "CONTRADICTED"]))
+
+    assert sorted(results) == [201, 409]
     detail = client.get(f"/claims/{claim_id}").json()
     assert len(detail["reviews"]) == 1
 
