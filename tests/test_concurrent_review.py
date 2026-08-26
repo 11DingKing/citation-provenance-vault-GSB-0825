@@ -70,3 +70,106 @@ def test_stale_expected_seq_conflicts(client):
     conflict = _submit_review(client, claim_id, "k2", "bob", 0)
     assert conflict.status_code == 409
     assert conflict.json()["error"]["code"] == "CONFLICT"
+
+
+def test_concurrent_same_key_all_replay_first_response(client):
+    """Regression: same key + same body concurrently -> one write, all replay.
+
+    Previously the losing request could collide on uq_review_claim_seq and get
+    a 409 instead of replaying the first decision. Every concurrent same-key
+    request must now return the identical successful response, and no request
+    may surface as a CONFLICT.
+    """
+    work = create_work(client, "Same-Key Concurrency Work")
+    claim = create_claim(client, work["id"], "A claim hit by duplicate retries.")
+    claim_id = claim["id"]
+
+    # Fire many identical same-key requests at once to force the INSERT race.
+    workers = 8
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = [
+            pool.submit(_submit_review, client, claim_id, "dup-key", "alice", 0)
+            for _ in range(workers)
+        ]
+        responses = [f.result() for f in futures]
+
+    # No request may fail: all replay the single recorded decision.
+    codes = [r.status_code for r in responses]
+    assert all(c in (200, 201) for c in codes), [
+        (r.status_code, r.text) for r in responses
+    ]
+    assert not any(c == 409 for c in codes)
+
+    # All responses are byte-for-byte the same decision.
+    bodies = [r.json() for r in responses]
+    first_id = bodies[0]["id"]
+    assert all(b["id"] == first_id for b in bodies)
+    assert all(b["seq"] == 1 for b in bodies)
+
+    # Exactly one decision was persisted.
+    reviews = client.get(f"/claims/{claim_id}/reviews").json()
+    assert len(reviews) == 1
+    assert reviews[0]["seq"] == 1
+
+
+def test_same_key_different_body_returns_idempotency_key_reuse(client):
+    work = create_work(client, "Key Reuse Work")
+    claim = create_claim(client, work["id"], "A claim whose key gets misused.")
+    claim_id = claim["id"]
+
+    first = _submit_review(client, claim_id, "reuse-key", "alice", 0)
+    assert first.status_code == 201
+
+    # Same key, DIFFERENT body (different reviewer/rationale) -> reuse error.
+    resp = client.post(
+        f"/claims/{claim_id}/reviews",
+        headers={"Idempotency-Key": "reuse-key"},
+        json={
+            "verdict": "CONTRADICTED",
+            "rationale": "a completely different verdict",
+            "reviewer": "bob",
+            "expectedReviewSeq": 0,
+        },
+    )
+    assert resp.status_code == 409
+    assert resp.json()["error"]["code"] == "IDEMPOTENCY_KEY_REUSE"
+
+    # The mismatched request wrote nothing; only the first decision exists.
+    reviews = client.get(f"/claims/{claim_id}/reviews").json()
+    assert len(reviews) == 1
+    assert reviews[0]["reviewer"] == "alice"
+
+
+def test_concurrent_same_key_different_body_no_seq_conflict(client):
+    """Same-key concurrent requests with differing bodies: one wins, others get
+    IDEMPOTENCY_KEY_REUSE -- never a bare CONFLICT from the seq constraint."""
+    work = create_work(client, "Same-Key Divergent Work")
+    claim = create_claim(client, work["id"], "A claim with racing divergent keys.")
+    claim_id = claim["id"]
+
+    def _submit(reviewer):
+        return client.post(
+            f"/claims/{claim_id}/reviews",
+            headers={"Idempotency-Key": "shared-key"},
+            json={
+                "verdict": "SUPPORTED",
+                "rationale": f"rationale from {reviewer}",
+                "reviewer": reviewer,
+                "expectedReviewSeq": 0,
+            },
+        )
+
+    reviewers = ["alice", "bob", "carol", "dave"]
+    with ThreadPoolExecutor(max_workers=len(reviewers)) as pool:
+        responses = [r.result() for r in [pool.submit(_submit, name) for name in reviewers]]
+
+    codes = sorted(r.status_code for r in responses)
+    # Exactly one winner (201); the rest are reuse rejections, never CONFLICT.
+    assert codes.count(201) == 1, [(r.status_code, r.text) for r in responses]
+    for r in responses:
+        if r.status_code != 201:
+            assert r.status_code == 409
+            assert r.json()["error"]["code"] == "IDEMPOTENCY_KEY_REUSE"
+
+    reviews = client.get(f"/claims/{claim_id}/reviews").json()
+    assert len(reviews) == 1

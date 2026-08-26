@@ -44,6 +44,18 @@ class ConflictError(AppError):
     code = "CONFLICT"
 
 
+class IdempotencyKeyReuseError(AppError):
+    """An Idempotency-Key was reused with a different request body.
+
+    Distinct from a plain CONFLICT: the key already reserved a decision, but the
+    incoming request does not match the one first recorded under that key, so it
+    cannot be safely replayed.
+    """
+
+    status_code = status.HTTP_409_CONFLICT
+    code = "IDEMPOTENCY_KEY_REUSE"
+
+
 def _payload(code: str, message: str, details: dict[str, Any] | None = None) -> dict[str, Any]:
     return {"error": {"code": code, "message": message, "details": details or {}}}
 

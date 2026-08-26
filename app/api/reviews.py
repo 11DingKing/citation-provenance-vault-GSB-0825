@@ -22,8 +22,10 @@ def create_review(
 ) -> ReviewOut:
     """Record a review decision.
 
-    Requires an `Idempotency-Key` header. Concurrent decisions on the same
-    `expectedReviewSeq` yield one success and one 409.
+    Requires an `Idempotency-Key` header. Same-key retries (even concurrent)
+    replay the first decision when the body matches, or return
+    `IDEMPOTENCY_KEY_REUSE` when it differs. Different keys racing on the same
+    `expectedReviewSeq` yield exactly one success and one 409.
     """
     decision = review_service.create_review(db, claim_id, payload, key)
     return serializers.review_out(decision)

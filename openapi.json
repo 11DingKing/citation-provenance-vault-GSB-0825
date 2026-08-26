@@ -526,7 +526,7 @@
           "reviews"
         ],
         "summary": "Create Review",
-        "description": "Record a review decision.\n\nRequires an `Idempotency-Key` header. Concurrent decisions on the same\n`expectedReviewSeq` yield one success and one 409.",
+        "description": "Record a review decision.\n\nRequires an `Idempotency-Key` header. Same-key retries (even concurrent)\nreplay the first decision when the body matches, or return\n`IDEMPOTENCY_KEY_REUSE` when it differs. Different keys racing on the same\n`expectedReviewSeq` yield exactly one success and one 409.",
         "operationId": "create_review_claims__claim_id__reviews_post",
         "parameters": [
           {
