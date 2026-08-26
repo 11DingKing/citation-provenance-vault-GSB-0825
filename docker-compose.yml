@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16
+    container_name: cpv_db
+    environment:
+      POSTGRES_USER: cpv
+      POSTGRES_PASSWORD: cpv
+      POSTGRES_DB: cpv
+    ports:
+      - "5443:5432"
+    volumes:
+      - cpv_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cpv -d cpv"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  cpv_pgdata:

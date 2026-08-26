@@ -1,0 +1,1356 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Citation Provenance Vault",
+    "description": "A restrained verification vault. It stores human-submitted claims and traceable evidence exactly as given; it does not call external AI, scrape the web, or fabricate bibliographic metadata. A claim's current status is decided by its highest review sequence, and evidence whose source hash has drifted is marked STALE and excluded from support.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/works": {
+      "post": {
+        "tags": [
+          "works"
+        ],
+        "summary": "Create Work",
+        "operationId": "create_work_works_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "works"
+        ],
+        "summary": "List Works",
+        "operationId": "list_works_works_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_WorkOut_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/works/{work_id}": {
+      "get": {
+        "tags": [
+          "works"
+        ],
+        "summary": "Get Work",
+        "operationId": "get_work_works__work_id__get",
+        "parameters": [
+          {
+            "name": "work_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Work Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/editions": {
+      "post": {
+        "tags": [
+          "editions"
+        ],
+        "summary": "Create Edition",
+        "operationId": "create_edition_editions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/editions/{edition_id}": {
+      "get": {
+        "tags": [
+          "editions"
+        ],
+        "summary": "Get Edition",
+        "operationId": "get_edition_editions__edition_id__get",
+        "parameters": [
+          {
+            "name": "edition_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Edition Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/source-blocks": {
+      "post": {
+        "tags": [
+          "source-blocks"
+        ],
+        "summary": "Create Source Block",
+        "operationId": "create_source_block_source_blocks_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceBlockCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceBlockOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/source-blocks/{block_id}": {
+      "get": {
+        "tags": [
+          "source-blocks"
+        ],
+        "summary": "Get Source Block",
+        "operationId": "get_source_block_source_blocks__block_id__get",
+        "parameters": [
+          {
+            "name": "block_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Block Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceBlockOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "source-blocks"
+        ],
+        "summary": "Retranscribe Source Block",
+        "description": "Re-transcribe a block's text; divergent evidence links become STALE.",
+        "operationId": "retranscribe_source_block_source_blocks__block_id__put",
+        "parameters": [
+          {
+            "name": "block_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Block Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceBlockUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceBlockOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/claims": {
+      "post": {
+        "tags": [
+          "claims"
+        ],
+        "summary": "Create Claim",
+        "description": "Create a claim, storing the submitter's exact original text verbatim.",
+        "operationId": "create_claim_claims_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/claims/{claim_id}": {
+      "get": {
+        "tags": [
+          "claims"
+        ],
+        "summary": "Get Claim",
+        "operationId": "get_claim_claims__claim_id__get",
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Claim Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/works/{work_id}/claims": {
+      "get": {
+        "tags": [
+          "claims"
+        ],
+        "summary": "List Claims By Work",
+        "description": "List a work's claims in the fixed order:\n\nnormalizedTitle ASC, editionYear ASC NULLS LAST, claimId ASC.",
+        "operationId": "list_claims_by_work_works__work_id__claims_get",
+        "parameters": [
+          {
+            "name": "work_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Work Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ClaimOut_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/claims/{claim_id}/reviews": {
+      "post": {
+        "tags": [
+          "reviews"
+        ],
+        "summary": "Create Review",
+        "description": "Record a review decision.\n\nRequires an `Idempotency-Key` header. Same-key retries (even concurrent)\nreplay the first decision when the body matches, or return\n`IDEMPOTENCY_KEY_REUSE` when it differs. Different keys racing on the same\n`expectedReviewSeq` yield exactly one success and one 409.",
+        "operationId": "create_review_claims__claim_id__reviews_post",
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Claim Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "reviews"
+        ],
+        "summary": "List Reviews",
+        "operationId": "list_reviews_claims__claim_id__reviews_get",
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Claim Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReviewOut"
+                  },
+                  "title": "Response List Reviews Claims  Claim Id  Reviews Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ClaimCreate": {
+        "properties": {
+          "workId": {
+            "type": "integer",
+            "title": "Workid"
+          },
+          "originalText": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Originaltext"
+          },
+          "submittedBy": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Submittedby"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceLinkCreate"
+            },
+            "type": "array",
+            "title": "Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "workId",
+          "originalText",
+          "submittedBy"
+        ],
+        "title": "ClaimCreate"
+      },
+      "ClaimOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "workId": {
+            "type": "integer",
+            "title": "Workid"
+          },
+          "originalText": {
+            "type": "string",
+            "title": "Originaltext"
+          },
+          "submittedBy": {
+            "type": "string",
+            "title": "Submittedby"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ClaimStatus"
+          },
+          "currentReviewSeq": {
+            "type": "integer",
+            "title": "Currentreviewseq"
+          },
+          "supportCount": {
+            "type": "integer",
+            "title": "Supportcount"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceLinkOut"
+            },
+            "type": "array",
+            "title": "Evidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "workId",
+          "originalText",
+          "submittedBy",
+          "createdAt",
+          "status",
+          "currentReviewSeq",
+          "supportCount"
+        ],
+        "title": "ClaimOut"
+      },
+      "ClaimStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "SUPPORTED",
+          "CONTRADICTED",
+          "INSUFFICIENT"
+        ],
+        "title": "ClaimStatus",
+        "description": "Derived current status of a claim from its latest review decision."
+      },
+      "EditionCreate": {
+        "properties": {
+          "workId": {
+            "type": "integer",
+            "title": "Workid"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Label"
+          },
+          "publisher": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publisher"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 3000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "type": "object",
+        "required": [
+          "workId",
+          "label"
+        ],
+        "title": "EditionCreate"
+      },
+      "EditionOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "workId": {
+            "type": "integer",
+            "title": "Workid"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "publisher": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publisher"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "workId",
+          "label",
+          "publisher",
+          "year",
+          "createdAt"
+        ],
+        "title": "EditionOut"
+      },
+      "EvidenceLinkCreate": {
+        "properties": {
+          "editionId": {
+            "type": "integer",
+            "title": "Editionid"
+          },
+          "sourceBlockId": {
+            "type": "integer",
+            "title": "Sourceblockid"
+          },
+          "pageLabel": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Pagelabel"
+          },
+          "blockIndex": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Blockindex"
+          },
+          "charStart": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Charstart"
+          },
+          "charEnd": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Charend"
+          },
+          "sourceSha256": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Sourcesha256"
+          }
+        },
+        "type": "object",
+        "required": [
+          "editionId",
+          "sourceBlockId",
+          "pageLabel",
+          "blockIndex",
+          "charStart",
+          "charEnd",
+          "sourceSha256"
+        ],
+        "title": "EvidenceLinkCreate",
+        "description": "Evidence submitted with a claim.\n\n`source_sha256` is the hash the submitter observed for the cited block at\nsubmission time; it is stored verbatim and later compared against the live\nblock hash to detect staleness."
+      },
+      "EvidenceLinkOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "claimId": {
+            "type": "integer",
+            "title": "Claimid"
+          },
+          "editionId": {
+            "type": "integer",
+            "title": "Editionid"
+          },
+          "sourceBlockId": {
+            "type": "integer",
+            "title": "Sourceblockid"
+          },
+          "pageLabel": {
+            "type": "string",
+            "title": "Pagelabel"
+          },
+          "blockIndex": {
+            "type": "integer",
+            "title": "Blockindex"
+          },
+          "charStart": {
+            "type": "integer",
+            "title": "Charstart"
+          },
+          "charEnd": {
+            "type": "integer",
+            "title": "Charend"
+          },
+          "sourceSha256": {
+            "type": "string",
+            "title": "Sourcesha256"
+          },
+          "status": {
+            "$ref": "#/components/schemas/EvidenceStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "claimId",
+          "editionId",
+          "sourceBlockId",
+          "pageLabel",
+          "blockIndex",
+          "charStart",
+          "charEnd",
+          "sourceSha256",
+          "status",
+          "createdAt"
+        ],
+        "title": "EvidenceLinkOut"
+      },
+      "EvidenceStatus": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "STALE"
+        ],
+        "title": "EvidenceStatus",
+        "description": "Lifecycle of an evidence link relative to its source block hash.\n\nACTIVE   -- the pinned sourceSha256 still matches the source block.\nSTALE    -- the source block hash changed; excluded from support counts."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "PageMeta": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "limit",
+          "offset",
+          "count"
+        ],
+        "title": "PageMeta",
+        "description": "Pagination metadata returned alongside every list payload."
+      },
+      "Page_ClaimOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "page"
+        ],
+        "title": "Page[ClaimOut]"
+      },
+      "Page_WorkOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WorkOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "page"
+        ],
+        "title": "Page[WorkOut]"
+      },
+      "ReviewCreate": {
+        "properties": {
+          "verdict": {
+            "$ref": "#/components/schemas/ReviewVerdict"
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Rationale"
+          },
+          "reviewer": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Reviewer"
+          },
+          "expectedReviewSeq": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expectedreviewseq"
+          }
+        },
+        "type": "object",
+        "required": [
+          "verdict",
+          "rationale",
+          "reviewer",
+          "expectedReviewSeq"
+        ],
+        "title": "ReviewCreate",
+        "description": "A reviewer verdict targeting a specific expected sequence.\n\n`expected_review_seq` is the sequence the reviewer believes is the current\ntip of the claim's decision log. The new decision is written at\n`expected_review_seq + 1`; if another reviewer already wrote that seq, the\nrequest fails with 409 (optimistic concurrency)."
+      },
+      "ReviewOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "claimId": {
+            "type": "integer",
+            "title": "Claimid"
+          },
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/ReviewVerdict"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          },
+          "reviewer": {
+            "type": "string",
+            "title": "Reviewer"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "title": "Idempotencykey"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "claimId",
+          "seq",
+          "verdict",
+          "rationale",
+          "reviewer",
+          "idempotencyKey",
+          "createdAt"
+        ],
+        "title": "ReviewOut"
+      },
+      "ReviewVerdict": {
+        "type": "string",
+        "enum": [
+          "SUPPORTED",
+          "CONTRADICTED",
+          "INSUFFICIENT"
+        ],
+        "title": "ReviewVerdict",
+        "description": "The only permissible review conclusions."
+      },
+      "SourceBlockCreate": {
+        "properties": {
+          "editionId": {
+            "type": "integer",
+            "title": "Editionid"
+          },
+          "pageLabel": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Pagelabel"
+          },
+          "blockIndex": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Blockindex"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "editionId",
+          "pageLabel",
+          "blockIndex",
+          "text"
+        ],
+        "title": "SourceBlockCreate"
+      },
+      "SourceBlockOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "editionId": {
+            "type": "integer",
+            "title": "Editionid"
+          },
+          "pageLabel": {
+            "type": "string",
+            "title": "Pagelabel"
+          },
+          "blockIndex": {
+            "type": "integer",
+            "title": "Blockindex"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "contentSha256": {
+            "type": "string",
+            "title": "Contentsha256"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updatedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "editionId",
+          "pageLabel",
+          "blockIndex",
+          "text",
+          "contentSha256",
+          "createdAt",
+          "updatedAt"
+        ],
+        "title": "SourceBlockOut"
+      },
+      "SourceBlockUpdate": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "SourceBlockUpdate",
+        "description": "Re-transcription of an existing block's text.\n\nChanging text recomputes the content hash, which in turn marks any\nevidence links pinned to the old hash as STALE."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WorkCreate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "WorkCreate"
+      },
+      "WorkOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "normalizedTitle": {
+            "type": "string",
+            "title": "Normalizedtitle"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "normalizedTitle",
+          "author",
+          "createdAt"
+        ],
+        "title": "WorkOut"
+      }
+    }
+  }
+}
